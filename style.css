@@ -683,6 +683,23 @@ button:hover>.spill{transform:scale(1.12)}
 /* Sirkelen vises først når du har scrollet forbi toppen, og ikke oppå kortene */
 [data-side=forside]:not(.forbi-topp) #kontaktSirkel,[data-side=alle] #kontaktSirkel{opacity:0;visibility:hidden}
 
+/* FARGEVALG (lærer velger under Forsiden). script.js/start.js setter data-hero og data-prosjekt på <html> */
+[data-hero=rod] #loader,[data-hero=rod] [data-side=forside] .hero{background:var(--hero-bunn,var(--rod))}
+[data-hero=rod] #loaderLogo{color:#fff}
+[data-hero=rod] .vises{color:var(--blekk)}
+[data-hero=rod] #prikk{background:var(--aksent)}
+[data-prosjekt=rod] .prosjektfarge{--aksent:#ff3b4b}      /* litt lysere enn våpenrødt, så den kan leses på mørk bunn */
+
+/* Ugla på forsiden */
+.ugle{position:absolute;left:var(--pad);top:var(--pad);width:clamp(88px,9vw,150px);height:auto;aspect-ratio:1;object-fit:contain;padding:clamp(11px,1.1vw,18px);background:#fff;border-radius:50%;opacity:var(--tekst-synlig,1);pointer-events:none}
+.ingen-prosjekter .ugle{left:50%;top:calc((100% - var(--logo-h,20vw) - 9rem)/2);translate:-50% -50%;width:min(46vh,62vw,440px);padding:min(5vh,6vw,46px)}
+
+/* Skolelogoen under IM-LINJA. Bredden settes av script.js, så den blir like bred som logoen */
+#skolemerke{position:fixed;left:calc(var(--pad) - .3rem);top:var(--merke-top,90px);width:var(--merke-b,200px);z-index:49;background:#fff;padding:.75rem .8rem;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+#skolemerke.vis{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
+#skolemerke img{display:block;width:100%;height:auto}
+body.meny-apen #skolemerke{opacity:0;visibility:hidden}
+
 /* Bunnen og sirkelen */
 #kontaktSirkel{background:var(--blekk);border-radius:50%;text-decoration:none}
 .fot-under{color:#fff;-webkit-text-stroke:0;text-shadow:0 0 18px rgba(0,0,0,.45);font-size:clamp(1.5rem,2.6vw,2.6rem)}

@@ -148,3 +148,9 @@ dialog form,.stabel{display:grid;gap:1.1rem}
   .medier{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}
+
+/* Fargevalg på lærersiden «Forsiden» */
+.fargevalg{border:0}
+.fargevalg legend{padding:0}
+.prove{display:inline-block;width:1.5rem;height:1.5rem;margin-right:.6rem;vertical-align:-.4rem;background:var(--gull);box-shadow:0 0 0 1.5px #fff}
+.prove.rod{background:#e40017}

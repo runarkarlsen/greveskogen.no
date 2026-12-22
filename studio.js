@@ -400,15 +400,28 @@ async function visForsiden() {
     ["epost", "E-post i bunnen", null, el("input", { type: "email" }), t => t.trim()],
     ["instagram", "Instagram", null, el("input", { type: "url" }), t => t.trim()]
   ];
+  // Fargevalg: to knapper per valg
+  const farger = { heroFarge: v("heroFarge") === "rod" ? "rod" : "gul", prosjektFarge: v("prosjektFarge") === "rod" ? "rod" : "gul" };
+  const seLenke = el("a", { class: "knapp lys", target: "_blank" });
+  const oppdaterLenke = () => { seLenke.href = "./?hero=" + farger.heroFarge + "&prosjekt=" + farger.prosjektFarge; };
+  const fargevalg = (k, tittel, hjelp) => el("fieldset", { class: "felt fargevalg" }, el("legend", {}, tittel), el("small", {}, hjelp),
+    el("div", { class: "valg" }, ...[["gul", "Gul"], ["rod", "Rød"]].map(([f, t]) => {
+      const r = el("input", { type: "radio", name: k, value: f, onchange: () => { farger[k] = f; oppdaterLenke(); } });
+      r.checked = farger[k] === f;
+      return el("label", {}, r, el("span", {}, el("i", { class: "prove " + f }), t));
+    })));
+  seLenke.append("Forhåndsvis fargene"); oppdaterLenke();
   feltene.forEach(([k, , , i, , til]) => i.value = til ? til(v(k)) : v(k));
   return [
     el("div", { class: "hode" }, el("div", {}, el("h1", {}, "Forsiden"), el("p", {}, "Hvilke prosjekter som vises, velger du med stjernen under Godkjenning."))),
     el("form", { class: "stabel smal", onsubmit: e => { e.preventDefault(); prov(async () => {
-        await lager.lagreSide({ ...side, ...Object.fromEntries(feltene.map(([k, , , i, fra]) => [k, fra(i.value)])) });
+        await lager.lagreSide({ ...side, ...farger, ...Object.fromEntries(feltene.map(([k, , , i, fra]) => [k, fra(i.value)])) });
         beskjed("Lagret. Endringen er synlig med en gang.");
       }, e.target.querySelector("[type=submit]")); } },
+      fargevalg("heroFarge", "Farge på toppen", "Den glir over i mørk blågrønn når man scroller."),
+      fargevalg("prosjektFarge", "Farge på prosjektdelen", "Overskrifter, piler og knapper der prosjektene vises."),
       ...feltene.map(([, t, h, i]) => felt(t, i, h)),
-      el("div", { class: "rad" }, el("button", { class: "knapp gull", type: "submit" }, "Lagre"), el("a", { class: "knapp lys", href: "./", target: "_blank" }, "Se forsiden")))
+      el("div", { class: "rad" }, el("button", { class: "knapp gull", type: "submit" }, "Lagre"), seLenke))
   ];
 }
 

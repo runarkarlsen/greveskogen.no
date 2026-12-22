@@ -58,6 +58,8 @@ document.title = PROSJEKT ? PROSJEKT.tittel + " – " + SITE.sidetittel : SIDE =
 $("aar").textContent = new Date().getFullYear();
 $("insta").href = trygg(SITE.instagram) || "#";
 $("skole").href = trygg(SITE.skole) || "#";
+if ($("skolemerke")) $("skolemerke").href = trygg(SITE.skole) || "#";
+document.body.classList.toggle("ingen-prosjekter", !PROSJEKTER.length);
 $("epost").href = "mailto:" + SITE.epost;
 $("epost").textContent = SITE.epost;
 
@@ -94,7 +96,17 @@ function lagSkala(...stopp) {
       .map(c => Math.round(Math.max(0, Math.min(255, gam(Math.max(0, c)))))).join() + ")";
   };
 }
-const FARGER = {
+const HERO_ROD = SITE.heroFarge === "rod";
+document.documentElement.dataset.hero = HERO_ROD ? "rod" : "gul";
+document.documentElement.dataset.prosjekt = SITE.prosjektFarge === "rod" ? "rod" : "gul";
+// Rød start: hvit tekst og gullprikker hele veien. Gul start: mørk tekst som skifter underveis.
+const FARGER = HERO_ROD ? {
+  bunn:   lagSkala([0, "#e40017"], [.45, "#7d0f2b"], [1, "#06242b"]),
+  tekst:  () => "#fff",
+  logo:   lagSkala([0, "#ffffff"], [.4, "#ffffff"], [1, "#ffcc00"]),
+  prikk:  () => "#ffcc00",
+  rod:    lagSkala([0, "#ffffff"], [.4, "#ffffff"], [1, "#ff2b3d"])
+} : {
   bunn:   lagSkala([0, "#ffcc00"], [.2, "#a9cc3a"], [.42, "#1f8a96"], [1, "#06242b"]),    // bakgrunnen: gul → grønn → sjøgrønn → petrol
   tekst:  lagSkala([0, "#06242b"], [.28, "#06242b"], [.42, "#ffffff"], [1, "#ffffff"]),
   logo:   lagSkala([0, "#06242b"], [.28, "#06242b"], [.42, "#ffffff"], [1, "#ffcc00"]),
@@ -290,7 +302,7 @@ function startRaster() {
     x.clearRect(0, 0, W, H);
     const gull = new Path2D(), rod = new Path2D(), a = til.data, b = fra && fra.data;
     // På gult tegner prikkene de MØRKE delene av bildet, på petrol de LYSE. Slik er bildet aldri et negativ.
-    const pol = Math.max(0, Math.min(1, (fade - .28) / .18)), blekk = (v, r) => r ? v : v * pol + Math.pow(1 - v, 1.6) * .3 * (1 - pol);
+    const pol = HERO_ROD ? 1 : Math.max(0, Math.min(1, (fade - .28) / .18)), blekk = (v, r) => r ? v : v * pol + Math.pow(1 - v, 1.6) * .3 * (1 - pol);
     const f = Math.min(1, (t - start) / TID), bunn = tekstTopp;
     for (let r = 0; r < rad; r++) {
       const cy = (r + .5) * celle;
@@ -787,6 +799,15 @@ function oppdater() {
     logo.style.transform = "scale(" + (1 + (liten / full - 1) * e) + ")";
   }
   logo.style.top = y + "px";
+  if (SIDE === "forside") {
+    // Skolelogoen vises når IM-LINJA har landet, men ikke der den store logoen allerede står
+    const h = hFull * liten / full, om = $("om").getBoundingClientRect(), topp = y + h + 14;
+    const m = $("skolemerke"), vis = scrollY > innerHeight * .74 && !(om.top < topp + 90 && om.bottom > topp);
+    m.style.setProperty("--merke-top", topp + "px");
+    m.style.setProperty("--merke-b", Math.max(128, logo.offsetWidth * liten / full + 12) + "px");
+    m.classList.toggle("vis", vis);
+    m.tabIndex = vis ? 0 : -1; m.setAttribute("aria-hidden", !vis);
+  }
   logo.style.color = SIDE === "forside" ? (INN.gulStart ? FARGER.logo(fade) : farge(Math.min(1, scrollY / (innerHeight * .35)))) : farge(t);
   logo.classList.toggle("brikke", scrollY > innerHeight * .74);
 }
