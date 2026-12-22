@@ -12,6 +12,6 @@
    Lim ALDRI inn "secret key" (sb_secret_...) her. Den går forbi alle reglene.
    ===================================================================== */
 const CONFIG = {
-  url: "",
-  nokkel: ""
+  url: "https://supabase.com/dashboard/project/ldfohqhxwwfqrbdrbytr",
+  nokkel: "sb_publishable_MBc3sYVMTK70jOv5xGm4Og_xLIZGhiH"
 };
