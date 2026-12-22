@@ -50,7 +50,7 @@ const SIDE = document.body.dataset.side || "forside";
 /* ---------------------------------------------------------------------
    2. FELLES TEKST
    --------------------------------------------------------------------- */
-const INN = Object.assign({ parallakse: true, bandScroll: true, rasterForside: true }, SITE.innstillinger || {});
+const INN = Object.assign({ parallakse: true, bandScroll: true, rasterForside: true, gulStart: true }, SITE.innstillinger || {});
 document.body.classList.toggle("parallakse", !!INN.parallakse && !ROLIG);
 document.title = PROSJEKT ? PROSJEKT.tittel + " – " + SITE.sidetittel : SIDE === "alle" ? "Alle prosjekter – " + SITE.sidetittel : SITE.sidetittel;
 
@@ -64,6 +64,43 @@ $("epost").textContent = SITE.epost;
 const bandTekst = PROSJEKT ? PROSJEKT.tittel : SIDE === "alle" ? "ALLE PROSJEKTER" : SITE.band;
 $("band").textContent = rep(bandTekst, 20);              // teksten gjentas, så løkken blir sømløs
 $("sirkelTekst").textContent = "VIS FREM DITT PROSJEKT • ";
+
+
+/* ---------------------------------------------------------------------
+   2b. FARGEOVERGANGEN PÅ FORSIDEN
+   Forsiden starter knallgul, som lasteskjermen, og glir over i petrol når
+   du scroller. "fade" går fra 0 (gul) til 1 (petrol). Den regnes ut i
+   del 11, og brukes både på bakgrunnen, teksten, logoen og rasteret.
+   Slås av med  gulStart: false  i innstillinger i content.js.
+   --------------------------------------------------------------------- */
+let fade = 1;
+// Farger blandes i OKLab, som følger øyet bedre enn RGB (ingen grå, skitne mellomtoner)
+const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+const gam = c => 255 * (c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055);
+function lab(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const l = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b);
+  return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s];
+}
+// lagSkala([0, "#gul"], [1, "#blå"]) gir en funksjon som svarer på "hvilken farge ved t?"
+function lagSkala(...stopp) {
+  const s = stopp.map(([t, h]) => [t, lab(h)]);
+  return t => {
+    let i = 0; while (i < s.length - 2 && t > s[i + 1][0]) i++;
+    const f = Math.max(0, Math.min(1, (t - s[i][0]) / (s[i + 1][0] - s[i][0])));
+    const [L, a, b] = s[i][1].map((v, n) => v + (s[i + 1][1][n] - v) * f);
+    const l = (L + .3963 * a + .2158 * b) ** 3, m = (L - .1056 * a - .0639 * b) ** 3, q = (L - .0895 * a - 1.2915 * b) ** 3;
+    return "rgb(" + [4.0767 * l - 3.3077 * m + .231 * q, -1.2685 * l + 2.6098 * m - .3413 * q, -.0042 * l - .7034 * m + 1.7076 * q]
+      .map(c => Math.round(Math.max(0, Math.min(255, gam(Math.max(0, c)))))).join() + ")";
+  };
+}
+const FARGER = {
+  bunn:   lagSkala([0, "#ffcc00"], [.2, "#a9cc3a"], [.42, "#1f8a96"], [1, "#06242b"]),    // bakgrunnen: gul → grønn → sjøgrønn → petrol
+  tekst:  lagSkala([0, "#06242b"], [.28, "#06242b"], [.42, "#ffffff"], [1, "#ffffff"]),
+  logo:   lagSkala([0, "#06242b"], [.28, "#06242b"], [.42, "#ffffff"], [1, "#ffcc00"]),
+  prikk:  lagSkala([0, "#06242b"], [.28, "#06242b"], [.46, "#ffcc00"], [1, "#ffcc00"]),
+  rod:    lagSkala([0, "#d40015"], [1, "#ff2b3d"])
+};
 
 
 /* ---------------------------------------------------------------------
@@ -183,7 +220,7 @@ function startRaster() {
   const flate = $("raster"), hero = $("hjem"), x = flate.getContext("2d");
   const kilder = PROSJEKTER.filter(forsidebilde).slice(0, 6);
   if (!kilder.length) return;
-  const GULL = "#ffcc00", ROD = "#ff2b3d", TID = 1500, VENT = 6500;
+  const TID = 1500, VENT = 6500;
   let W = 0, H = 0, tekstTopp = 1e9, D = 1, celle = 10, kol = 0, rad = 0;
   let fra = null, til = null, nr = -1, start = 0, synlig = true, neste = 0;
   const linse = { x: 0, y: 0, mx: 0, my: 0, r: 0, mr: 0 };
@@ -252,6 +289,8 @@ function startRaster() {
     x.setTransform(D, 0, 0, D, 0, 0);
     x.clearRect(0, 0, W, H);
     const gull = new Path2D(), rod = new Path2D(), a = til.data, b = fra && fra.data;
+    // På gult tegner prikkene de MØRKE delene av bildet, på petrol de LYSE. Slik er bildet aldri et negativ.
+    const pol = Math.max(0, Math.min(1, (fade - .28) / .18)), blekk = (v, r) => r ? v : v * pol + Math.pow(1 - v, 1.6) * .3 * (1 - pol);
     const f = Math.min(1, (t - start) / TID), bunn = tekstTopp;
     for (let r = 0; r < rad; r++) {
       const cy = (r + .5) * celle;
@@ -259,7 +298,7 @@ function startRaster() {
       for (let k = 0; k < kol; k++) {
         const i = r * kol + k, cx = (k + .5) * celle;
         const lokal = Math.max(0, Math.min(1, f * 1.9 - k / kol * .9)), e = lokal * lokal * (3 - 2 * lokal);
-        let s = (b ? b.v[i] || 0 : 0) * (1 - e) + a.v[i] * e;
+        let s = (b ? blekk(b.v[i] || 0, b.rod[i]) : 0) * (1 - e) + blekk(a.v[i], a.rod[i]) * e;
         s *= 1 - .55 * Math.sin(Math.PI * lokal);                                     // prikkene trekker seg sammen midt i byttet
         const er = e > .5 ? a.rod[i] : b ? b.rod[i] : a.rod[i];
         const rr = celle * .5 * Math.sqrt(s) * demp;
@@ -268,8 +307,8 @@ function startRaster() {
         sti.moveTo(cx + rr, cy); sti.arc(cx, cy, rr, 0, 6.283);
       }
     }
-    x.fillStyle = GULL; x.fill(gull);
-    x.fillStyle = ROD; x.fill(rod);
+    x.fillStyle = FARGER.prikk(fade); x.fill(gull);
+    x.fillStyle = FARGER.rod(fade); x.fill(rod);
     if (linse.r > 2) {
       x.save(); x.beginPath(); x.arc(linse.x, linse.y, linse.r, 0, 6.283); x.clip();
       x.drawImage(til.stor, ...dekk(til.stor, W, H), 0, 0, W, H);
@@ -302,7 +341,7 @@ function startRaster() {
     }
     linse.x += (linse.mx - linse.x) * .16; linse.y += (linse.my - linse.y) * .16; linse.r += (linse.mr - linse.r) * .14;
     // Tegn bare når noe faktisk har flyttet seg
-    const na = [linse.x, linse.y, linse.r].map(v => v.toFixed(1)).join() + (t - start < TID + 60 ? t : "") + nr + W;
+    const na = [linse.x, linse.y, linse.r].map(v => v.toFixed(1)).join() + (t - start < TID + 60 ? t : "") + nr + W + fade.toFixed(3);
     if (na !== tegnet) { tegnet = na; tegn(ROLIG ? start + TID : t); }
   }
   mål(); bytt(); requestAnimationFrame(lokke);
@@ -722,7 +761,7 @@ function plasser() {
   rot.setProperty("--band-h", bandH + "px");
   oppdater();
 }
-// Blander hvit → gull (t = 0–1)
+// De andre sidene: hvit → gull (t = 0–1)
 const farge = t => `rgb(255,${Math.round(255 - 51 * t)},${Math.round(255 * (1 - t))})`;
 
 // Kjøres hver gang du scroller
@@ -735,12 +774,20 @@ function oppdater() {
     logo.style.transform = "scale(" + (liten / full) + ")";
   } else {
     const p = Math.min(1, scrollY / (innerHeight * .75)), e = p * p * (3 - 2 * p), slutt = 16 + bandH;
-    y = senter + (slutt - senter) * e;
-    t = Math.min(1, scrollY / (innerHeight * .35));
+    // Følger siden oppover i starten, så logoen aldri havner oppå båndet
+    y = Math.max(slutt, Math.min(senter - scrollY, senter + (slutt - senter) * e));
+    // Fargeovergangen er ferdig når du har scrollet 60 % av skjermhøyden
+    fade = INN.gulStart ? Math.max(0, Math.min(1, scrollY / (innerHeight * .6))) : 1;
+    const st = $("hjem").style;
+    st.setProperty("--hero-bunn", FARGER.bunn(fade));
+    st.setProperty("--hero-tekst", FARGER.tekst(fade));
+    st.setProperty("--hero-prikk", FARGER.prikk(fade));
+    st.setProperty("--fade", fade);
+    st.setProperty("--tekst-synlig", Math.max(0, Math.min(1, 1.1 - scrollY / (innerHeight * .08))));   // teksten viker for logoen
     logo.style.transform = "scale(" + (1 + (liten / full - 1) * e) + ")";
   }
   logo.style.top = y + "px";
-  logo.style.color = farge(t);
+  logo.style.color = SIDE === "forside" ? (INN.gulStart ? FARGER.logo(fade) : farge(Math.min(1, scrollY / (innerHeight * .35)))) : farge(t);
   logo.classList.toggle("brikke", scrollY > innerHeight * .74);
 }
 addEventListener("scroll", oppdater, { passive: true });

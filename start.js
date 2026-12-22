@@ -47,6 +47,6 @@ let PROSJEKTER = [], PROSJEKT = null, MEG = null;
     SITE.feil = "Prosjektene er ikke tilgjengelige akkurat nå. Prøv igjen litt senere.";
   }
   const s = document.createElement("script");
-  s.src = "script.js?v=1";
+  s.src = "script.js?v=2";
   document.body.append(s);
 })();

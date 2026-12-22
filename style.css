@@ -620,14 +620,18 @@ body.parallakse .album img,body.parallakse .spor-karusell img{--s:1.16;will-chan
    --------------------------------------------------------------------- */
 /* Rasterforsiden: prikkene tegnes i script.js del 6 */
 #raster{position:absolute;inset:0;width:100%;height:100%;display:block}
-[data-side=forside] .hero{background:radial-gradient(120% 90% at 50% 30%,#0b3944,var(--bg) 75%)}
+/* Fargene settes av script.js del 2b mens du scroller. Gult er startfargen, som på lasteskjermen */
+[data-side=forside] .hero{background:var(--hero-bunn,var(--aksent))}
+[data-side=forside] .hero::after{opacity:var(--fade,0)}
+[data-side=forside] .hero-bunn{opacity:var(--tekst-synlig,1)}
+[data-side=forside] #heroTekst{color:var(--hero-tekst,var(--blekk))}
 @media (hover:hover){[data-side=forside] .hero{cursor:pointer}}
 [data-side=forside] .hero-bunn{bottom:calc(var(--logo-h,20vw) + var(--pad)*1.9);flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
 [data-side=forside] #heroTekst{font-size:clamp(1.25rem,2.6vw,2.6rem);font-weight:650}
 .hero-hoyre{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
-.vises{display:inline-flex;gap:.6rem;align-items:center;background:var(--aksent);color:var(--blekk);text-decoration:none;padding:.55rem .9rem;font-weight:600;font-size:.95rem}
+.vises{display:inline-flex;gap:.6rem;align-items:center;background:var(--hero-prikk,var(--blekk));color:var(--hero-bunn,var(--aksent));text-decoration:none;padding:.55rem .9rem;font-weight:600;font-size:.95rem}
 .vises b{font-weight:850}
-.vises:hover{background:#fff}
+.vises:hover{background:#fff;color:var(--blekk)}
 .vises[hidden]{display:none}
 .akkurat-na{border-radius:0;background:var(--blekk);border-color:transparent}
 .puls{background:var(--rod)}
