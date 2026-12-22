@@ -93,7 +93,10 @@ const Lager = (() => {
      1) DEN EKTE: SUPABASE
      =================================================================== */
   function SupabaseLager() {
-    const db = supabase.createClient(CONFIG.url, CONFIG.nokkel);
+    // Limte noen inn adressen til kontrollpanelet, finner vi riktig adresse selv
+    const panel = CONFIG.url.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/);
+    const url = panel ? "https://" + panel[1] + ".supabase.co" : new URL(CONFIG.url.trim()).origin;
+    const db = supabase.createClient(url, CONFIG.nokkel.trim());
     const adresse = sti => sti ? db.storage.from("media").getPublicUrl(sti).data.publicUrl : "";
     let meg = null;
 
