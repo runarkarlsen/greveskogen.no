@@ -1,0 +1,763 @@
+/* =====================================================================
+   STYLE.CSS – utseendet på de offentlige sidene
+   ---------------------------------------------------------------------
+   Filen er delt i nummererte deler. Søk etter nummeret (f.eks. "5.")
+   for å hoppe rett til riktig del:
+
+    1.  Variabler (farger, fonter, avstander) – endre disse først
+    2.  Grunnoppsett for hele siden
+    3.  Lasteskjermen (gul skjerm med logoen når siden åpnes)
+    4.  Logoen øverst og hamburgermenyen
+    5.  Forsiden (hero) med bilder som bytter
+    6.  Det gule båndet med rullende tekst
+    7.  Seksjonene: prosjekter, bildekarusell og om oss
+    8.  Prosjektnavn som blir kontur ved hover + bildet som følger musa
+    8b. Prosjektkort på mobil og nettbrett + «Se alle prosjekter»
+    9.  Stor visning av bilde (lysboks)
+   10.  Bunnen (footer) med animerte farger
+   11.  Kontaktsirkelen og den røde prikken som følger musa
+   12b. Myk scrolling (Lenis)
+   12c. Tekst og bilder som glir inn når du scroller
+   12d. Prosjektsiden (prosjekt.html)
+   12e. Bilder som lever (svart-hvitt → farge, parallakse)
+   12f. «Akkurat nå»-boksen og video på forsiden
+   13.  Tilpasning til nettbrett og mobil (responsivt)
+   14.  Brukere som har slått av animasjoner
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. VARIABLER
+   Variabler (--navn) kan brukes overalt med var(--navn).
+   Endrer du en farge her, endres den over hele siden.
+   --------------------------------------------------------------------- */
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+
+:root{
+  --bg:#06242b;          /* bakgrunn: nesten svart petrol */
+  --flate:#0b3944;       /* litt lysere petrol, til flater */
+  --tekst:#fff;          /* vanlig tekstfarge (hvit) */
+  --aksent:#ffcc00;      /* gullfargen fra kronen i våpenet */
+  --rod:#e40017;         /* rødfargen fra våpenskjoldet */
+  --blekk:#06242b;       /* mørk tekst på gull og hvitt */
+
+  /* Archivo ligger i fonts/, så siden henter ingenting fra Google */
+  --font-overskrift:"Archivo",Arial,sans-serif;
+  --font-tekst:"Archivo",Arial,sans-serif;
+
+  /* Luft langs kantene. clamp(minst, ønsket, mest) gjør at verdien
+     skalerer med skjermbredden (vw = % av bredden), men aldri blir
+     mindre enn første tall eller større enn siste. */
+  --pad:clamp(.8rem,1.6vw,2rem);
+
+  /* Størrelsen på kontaktsirkelen nederst i hjørnet (brukes flere steder) */
+  --sirkel:clamp(64px,7vw,100px);
+}
+
+
+/* ---------------------------------------------------------------------
+   2. GRUNNOPPSETT
+   --------------------------------------------------------------------- */
+/* box-sizing:border-box gjør at padding regnes med i bredden,
+   og margin/padding nullstilles så alle nettlesere starter likt. */
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* Myk scrolling når man klikker på lenker som #arbeid */
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);color:var(--tekst);
+  font-family:var(--font-tekst);font-stretch:100%;line-height:1.3;
+  overflow-x:hidden;overflow-x:clip;   /* hindrer sideveis scrolling på mobil */
+}
+a{color:inherit}            /* lenker får samme farge som teksten rundt */
+img{max-width:100%}         /* bilder blir aldri bredere enn plassen de har */
+
+/* Tydelig ramme rundt det som er valgt med tastaturet (Tab) */
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Alle de store, brede overskriftene deler samme font-oppsett */
+h2,.som-h2,#logo,#loaderLogo,.fot-logo,.fot-under,.kontaktboks,.fot-hoyre a,#meny a,.band .spor{
+  font-family:var(--font-overskrift);font-weight:900;
+  font-stretch:125%;          /* 125 % = den bredeste varianten av Archivo */
+  text-transform:uppercase;   /* store bokstaver uansett hva som står i content.js */
+  line-height:.92;letter-spacing:-.01em;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. LASTESKJERMEN
+   Gul skjerm som dekker alt mens siden laster. script.js legger til
+   klassen "klar" på <body> når alt er lastet, og da tones den ut.
+   --------------------------------------------------------------------- */
+#loader{
+  position:fixed;inset:0;          /* dekker hele skjermen */
+  background:var(--aksent);z-index:100;
+  /* opacity tones ut på .5s etter .5s ventetid, deretter skjules den helt */
+  transition:opacity .5s .5s,visibility 0s 1s;
+}
+/* Logoen på lasteskjermen ligger nøyaktig der den ekte logoen starter.
+   --logo-top og --logo-fs regnes ut i script.js. */
+#loaderLogo{position:absolute;left:var(--pad);top:var(--logo-top,40vh);color:#fff;font-size:var(--logo-fs,6vw);white-space:nowrap;opacity:0;color:var(--blekk)}
+body.fit #loaderLogo{opacity:1}                    /* vises når størrelsen er regnet ut */
+body.klar #loader{opacity:0;visibility:hidden}     /* tones bort når siden er klar */
+
+
+/* ---------------------------------------------------------------------
+   4. LOGO OG HAMBURGERMENY
+   --------------------------------------------------------------------- */
+/* Logoen er "fixed" (står stille mens man scroller). script.js endrer
+   størrelse, plassering og farge mens du scroller. */
+#logo{
+  position:fixed;left:var(--pad);top:0;z-index:40;
+  color:#fff;text-decoration:none;white-space:nowrap;
+  transform-origin:0 0;         /* krymper mot øvre venstre hjørne */
+  will-change:transform;        /* hint til nettleseren om jevn animasjon */
+  font-size:100px;
+  transition:opacity .25s;
+}
+
+/* Hamburgerknappen: mørk firkant med tre gullstreker, så den synes over alt */
+#menyknapp{
+  position:fixed;right:var(--pad);top:calc(var(--band-h,36px) + 12px);z-index:60;
+  width:3.2rem;height:3rem;background:var(--blekk);border:0;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;padding:.95rem .75rem;
+}
+#menyknapp i{display:block;height:2px;background:var(--aksent);transition:transform .25s,opacity .25s}
+/* aria-expanded=true betyr at menyen er åpen → strekene roteres til et X */
+#menyknapp[aria-expanded=true] i:nth-child(1){transform:translateY(8px) rotate(45deg)}
+#menyknapp[aria-expanded=true] i:nth-child(2){opacity:0}
+#menyknapp[aria-expanded=true] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Selve menyen: gul fullskjerm med store lenker */
+#meny{
+  position:fixed;inset:0;background:var(--aksent);z-index:50;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:var(--pad);padding-bottom:5rem;   /* plass til "Logg inn" nederst */
+  overflow-y:auto;                          /* kan scrolles på små skjermer på tvers */
+}
+#meny[hidden]{display:none}
+#meny a{font-size:clamp(2.5rem,11vw,8rem);text-decoration:none;margin:.1em 0}
+#meny a{color:var(--blekk)}
+#meny a:hover{color:var(--rod)}
+
+/* Når menyen er åpen skjules den store logoteksten, så den ikke kommer i veien */
+body.meny-apen #logo{opacity:0;visibility:hidden;pointer-events:none}
+
+/* "Logg inn"-knappen nederst i menyen */
+.logg-inn-knapp{
+  position:absolute;left:var(--pad);bottom:1.4rem;
+  background:var(--blekk);border:2px solid var(--blekk);color:#fff;cursor:pointer;text-decoration:none;
+  font:900 .9rem/1 var(--font-overskrift);font-stretch:125%;text-transform:uppercase;letter-spacing:.06em;
+  padding:.7rem 1rem;
+}
+.logg-inn-knapp:hover{background:#fff;color:var(--blekk)}
+#meny a.logg-inn-knapp{font-size:.9rem;color:#fff;margin:0}#meny a.logg-inn-knapp:hover{color:var(--blekk)}
+
+
+/* ---------------------------------------------------------------------
+   5. FORSIDEN (HERO)
+   Bildene ligger oppå hverandre. Bildet med klassen "synlig" vises,
+   og script.js bytter klasse hvert 5. sekund (myk overgang med opacity).
+   --------------------------------------------------------------------- */
+.hero{
+  position:sticky;top:0;z-index:0;   /* blir stående mens resten glir opp over */
+  height:100vh;height:100svh;        /* svh = riktig høyde på mobil med adressefelt */
+  overflow:hidden;background:#000;
+}
+#heroBilder,#heroBilder img{position:absolute;inset:0;width:100%;height:100%}
+#heroBilder img{object-fit:cover;opacity:0;transition:opacity 1.2s}  /* cover = fyller uten å strekke */
+#heroBilder img.synlig{opacity:1}
+/* Mørk toning nederst så den hvite teksten blir lett å lese */
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+/* Bunnen av det store bildet: «Akkurat nå», tekst (og prosjektnavn) */
+.hero-bunn{
+  position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:2;
+  display:flex;flex-direction:column;align-items:flex-start;gap:clamp(.6rem,1.2vw,1rem);
+}
+#heroTekst{
+  font-size:clamp(1.4rem,3.6vw,3.6rem);font-weight:500;font-stretch:90%;
+  text-transform:uppercase;line-height:.95;
+}
+#heroTekst:empty{display:none}
+
+
+/* ---------------------------------------------------------------------
+   6. DET GULE BÅNDET
+   Teksten står to ganger etter hverandre og flyttes -50 %. Da ser det
+   ut som en uendelig løkke uten hopp.
+   --------------------------------------------------------------------- */
+.band{
+  position:sticky;top:0;z-index:35;     /* henger seg fast øverst når man scroller */
+  background:var(--aksent);overflow:hidden;white-space:nowrap;
+  border-block:3px solid #000;padding:.35rem 0;
+}
+.band .spor{display:inline-block;color:#000;font-size:clamp(1rem,1.6vw,1.5rem);animation:rull 30s linear infinite}
+/* Når script.js styrer båndet (reagerer på scrolling), slås CSS-animasjonen av */
+.band .spor.js-styrt{animation:none;will-change:transform}
+/* "rull" brukes av båndet, karusellen og kontaktboksen */
+@keyframes rull{to{transform:translateX(-50%)}}
+
+
+/* ---------------------------------------------------------------------
+   7. SEKSJONENE
+   --------------------------------------------------------------------- */
+/* main ligger over den stillestående forsiden og har egen bakgrunn */
+main{position:relative;z-index:2;background:var(--bg)}
+main section{padding:clamp(3rem,7vw,7rem) var(--pad)}
+h2,.som-h2{color:var(--aksent);font-size:clamp(2.2rem,6vw,5.5rem);margin-bottom:clamp(1.6rem,5vw,5rem)}
+.prosjekter{padding-top:clamp(6rem,14vw,12rem)}   /* plass til den krympede logoen */
+.prosjekter ul{list-style:none}
+
+/* Bildekarusellen: en lang rad med bilder som glir sakte mot venstre */
+.spor-karusell{overflow:hidden;margin-inline:calc(var(--pad)*-1)}  /* går helt ut til kantene */
+.kar-spor{display:flex;width:max-content;animation:rull var(--tid,60s) linear infinite}
+/* Stopper når musa er over, eller når et bilde er åpnet stort */
+.spor-karusell:hover .kar-spor,body.lys-apen .kar-spor{animation-play-state:paused}
+.spor-karusell figure{flex:none;width:min(62vw,380px);aspect-ratio:4/5;margin-right:1rem;background:var(--flate)}
+.spor-karusell figure button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
+.spor-karusell img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Om oss-teksten. 60ch = ca. 60 tegn per linje, behagelig å lese */
+.om p{max-width:60ch;font-size:clamp(1.05rem,1.6vw,1.5rem);margin-bottom:1rem}
+
+
+/* ---------------------------------------------------------------------
+   8. PROSJEKTNAVN MED KONTUR VED HOVER
+   Hvert navn er tegnet tre ganger oppå hverandre:
+   - selve lenken (usynlig tekst, gir riktig størrelse)
+   - ::before = fargeovergang som kun vises som kontur
+   - ::after  = den hvite teksten, som blir lik bakgrunnen ved hover
+   Resultat: hvit tekst blir gradvis en kontur med farger.
+   --------------------------------------------------------------------- */
+.prosjekter li a.avslor-linje{
+  display:table;position:relative;color:transparent;
+  font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;
+  font-size:clamp(1.4rem,calc(104vw / var(--tegn,12)),8.6rem);line-height:1.04;text-decoration:none;letter-spacing:-.01em;
+}
+.prosjekter li a.avslor-linje::before,.prosjekter li a.avslor-linje::after{content:attr(data-text);position:absolute;inset:0;white-space:nowrap}
+.prosjekter li a.avslor-linje::before{
+  color:transparent;
+  /* Fargeovergangen er tre ganger så bred som teksten (background-size 300 %),
+     og den glir sakte frem og tilbake, så fargene vandrer gjennom bokstavene. */
+  background:linear-gradient(100deg,#ffcc00 0%,#ff7a1a 18%,#e40017 34%,#1f8a96 52%,#7fd6d0 66%,#ffcc00 82%,#e40017 100%);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;   /* fargeovergangen fylles kun inn i bokstavene */
+  -webkit-text-stroke:4px transparent;                 /* tykk kant som viser fargeovergangen */
+  opacity:0;transition:opacity .4s;
+  animation:prosjekt-farge 9s ease-in-out infinite alternate paused;   /* står stille til du holder musa over */
+}
+.prosjekter li a.avslor-linje::after{color:#fff;transition:color .4s}
+.prosjekter li a.avslor-linje:hover::before,.prosjekter li a.avslor-linje:focus-visible::before{opacity:1;animation-play-state:running}
+@keyframes prosjekt-farge{
+  from{background-position:0% 50%}
+  to  {background-position:100% 50%}
+}
+.prosjekter li a.avslor-linje:hover::after,.prosjekter li a.avslor-linje:focus-visible::after{color:var(--bg)}
+
+/* Bildet som følger musa når du holder over et prosjektnavn.
+   Tre ekstra kopier (.sp1–.sp3) henger etter og gir en "spøkelseseffekt". */
+#forhandsvisning{position:fixed;inset:0;pointer-events:none;z-index:20;visibility:hidden}
+#forhandsvisning.synlig{visibility:visible}
+.fh{display:block;position:absolute;left:0;top:0;width:min(32vw,500px);aspect-ratio:5/3;object-fit:cover;background-size:cover;background-position:center;opacity:0;transition:opacity .3s;will-change:transform}
+.fh.hoved{outline:1px solid #000}
+.synlig .fh.hoved{opacity:1}
+.synlig .sp1{opacity:.34}.synlig .sp2{opacity:.2}.synlig .sp3{opacity:.1}
+.sp{filter:brightness(.75)}
+
+
+/* ---------------------------------------------------------------------
+   8b. PROSJEKTKORT (mobil og nettbrett) OG «SE ALLE PROSJEKTER»
+   På PC vises de store navnene (del 8). På berøringsskjerm (og smale
+   skjermer) vises i stedet store bildekort som er lette å trykke på:
+     01                       ← nummer
+     [ bilde ]
+     SOMMERFERIEN        (→)  ← navn og pil
+     VIETNAM                  ← undertittel
+   Kortet som er midt på skjermen "våkner": bildet zoomer litt inn og
+   pila blir rød (klassen "i-fokus", settes i script.js del 9b2).
+   --------------------------------------------------------------------- */
+.prosjektkort{display:none}
+  .prosjektkort{
+    position:relative;overflow:hidden;isolation:isolate;
+    aspect-ratio:4/3;color:#fff;text-decoration:none;
+    /* Reservebakgrunn hvis prosjektet ikke har bilde: footer-fargene */
+    background:linear-gradient(120deg,var(--flate),#1f8a96 45%,#ffcc00);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .3s ease;
+  }
+  .prosjektkort:active{transform:scale(.97)}            /* lite "trykk" når fingeren treffer */
+  .prosjektkort img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+    transform:scale(1.02);transition:transform 1.4s cubic-bezier(.19,1,.22,1),filter .7s ease;
+  }
+  /* Mørk toning nederst så teksten blir lett å lese */
+  .prosjektkort::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 30%,transparent 45%,rgba(0,0,0,.8) 100%)}
+
+  .kort-nr{position:absolute;top:.9rem;left:1rem;font-weight:700;font-size:.78rem;
+    padding:.3rem .6rem;background:var(--blekk)}
+  .kort-innhold{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem}
+  .kort-tekster{display:grid;gap:.35rem;min-width:0}
+  /* cqi = % av KORTETS bredde (container query), så navnet passer like godt
+     i ett bredt kort på mobil som i to smalere kort på nettbrett */
+  .prosjektkort{container-type:inline-size}
+  .kort-navn{font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;
+    font-size:1.5rem;font-size:clamp(1.2rem,6.8cqi,2.8rem);line-height:.92;letter-spacing:-.01em;overflow-wrap:break-word}
+  .kort-under{font-size:.92rem;font-weight:500;opacity:.92;line-height:1.25}
+  .kort-pil{flex:none;width:3rem;height:3rem;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;
+    font-size:1.3rem;font-weight:700;transition:background .4s,border-color .4s,transform .4s}
+
+  /* Kortet midt på skjermen "våkner" */
+  .prosjektkort.i-fokus img{transform:scale(1.09)}
+  .prosjektkort.i-fokus .kort-pil{background:var(--aksent);border-color:var(--aksent);color:var(--blekk);transform:translateX(3px)}
+
+
+/* «Alle prosjekter»: bildekort på alle skjermer */
+[data-side=alle] .prosjekter li a.avslor-linje{display:none}
+[data-side=alle] .prosjektkort{display:block}
+[data-side=alle] .prosjekter ul{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+@media (hover:hover){
+  .prosjektkort:hover img{transform:scale(1.07)}
+  .prosjektkort:hover .kort-pil{background:var(--aksent);border-color:var(--aksent);color:var(--blekk);transform:translateX(3px)}
+}
+
+@media (hover:none),(max-width:700px){
+  .prosjekter li a.avslor-linje{display:none}          /* skjul PC-utgaven */
+  .prosjekter ul{display:grid;gap:clamp(1.1rem,4vw,1.8rem);
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}   /* 1 kolonne på mobil, 2–3 på nettbrett */
+
+  .prosjektkort{display:block}
+
+  /* Kontaktsirkelen skjules mens prosjektkortene er på skjermen (ellers dekker den pilene) */
+  body.over-prosjekter #kontaktSirkel{opacity:0;visibility:hidden}
+
+  /* Mer luft rundt «Neste prosjekt» */
+  .prosjekter.neste ul{grid-template-columns:1fr}
+}
+
+/* «Se alle prosjekter»-lenken under listen på forsiden */
+.se-alle{display:inline-flex;align-items:center;gap:.8rem;margin-top:clamp(1.6rem,4vw,3rem);
+  font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;
+  font-size:clamp(1rem,1.6vw,1.4rem);text-decoration:none;border-bottom:3px solid var(--aksent);padding-bottom:.3rem}
+.se-alle-antall{font-size:.7em;background:var(--aksent);color:var(--blekk);padding:.15rem .5rem;border-radius:999px}
+.se-alle-pil{transition:transform .3s}
+.se-alle:hover .se-alle-pil{transform:translateX(6px)}
+.se-alle:hover{color:var(--aksent)}
+
+/* ---------------------------------------------------------------------
+   9. LYSBOKS (bilde i stor størrelse)
+   --------------------------------------------------------------------- */
+body.lys-apen{overflow:hidden}     /* siden bak kan ikke scrolles mens bildet er åpent */
+#lysboks{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:grid;place-items:center}
+#lysboks[hidden]{display:none}
+#lysFlate{display:grid;place-items:center;width:100%;height:100%}
+#lysFlate img,#lysFlate video{max-width:min(94vw,1500px);max-height:80vh;object-fit:contain}
+#lysFlate iframe{width:min(94vw,1200px);aspect-ratio:16/9;max-height:80vh;border:0}
+/* Bildetekst nederst og teller øverst til venstre */
+#lysTekst{position:absolute;left:50%;bottom:clamp(.8rem,2vw,1.6rem);transform:translateX(-50%);
+  width:max-content;max-width:min(90vw,800px);text-align:center;font-size:clamp(.95rem,1.4vw,1.15rem);
+  background:rgba(0,0,0,.55);padding:.45rem 1rem}
+#lysTeller{position:absolute;top:1.3rem;left:1.3rem;font-size:.8rem;font-weight:700;letter-spacing:.18em;color:#bdbdbd}
+#lysboks button{position:absolute;background:none;border:0;color:#fff;font:900 2.6rem/1 var(--font-overskrift);padding:1rem;cursor:pointer}
+#lysboks .lukk{top:.6rem;right:.8rem}
+#lysboks .forrige{left:.4rem;top:50%;transform:translateY(-50%)}
+#lysboks .neste{right:.4rem;top:50%;transform:translateY(-50%)}
+
+
+/* ---------------------------------------------------------------------
+   10. BUNNEN (FOOTER) MED ANIMERTE FARGER
+   Fargene ligger i et ekstra lag (footer::before) som er tre ganger så
+   bredt som footeren. Laget glir sakte til venstre og tilbake igjen
+   (animation-direction: alternate). Et mykt "skygge-lag" (::after)
+   driver rundt i en annen takt, så bevegelsen aldri blir helt lik.
+
+   --fot-fart  : tiden for én vei. Høyere tall = roligere.
+   --fot-drift : tiden for de myke skyggene.
+   --------------------------------------------------------------------- */
+footer{
+  --fot-fart:140s;     /* ca. 2 1/3 minutt én vei */
+  --fot-drift:80s;
+  position:relative;z-index:2;
+  overflow:hidden;      /* fargelaget er større enn footeren – klipp bort resten */
+  isolation:isolate;    /* gjør at z-index:-1 havner bak innholdet, men inni footeren */
+  display:flex;justify-content:space-between;gap:2rem;
+  padding:clamp(1.8rem,2.8vw,2.8rem) var(--pad) clamp(2.4rem,3vw,3rem);
+  background:#06242b;   /* reservefarge mens animasjonen starter */
+}
+/* Lag 1: fargebåndene. Første og siste farge er like, så båndene henger sammen. */
+footer::before{
+  content:"";position:absolute;top:-20%;left:-10%;width:300%;height:140%;z-index:-2;pointer-events:none;
+  background:repeating-linear-gradient(90deg,
+    #06242b 0%,     /* petrol */
+    #0e5a68 5%,
+    #1f8a96 10%,    /* sjøgrønn */
+    #ffcc00 14.5%,  /* gull */
+    #f08a00 17%,
+    #e40017 20%,    /* rød */
+    #7d0a1c 24%,
+    #0e5a68 29%,
+    #06242b 33.3333%);
+  /* ease-in-out = myk start og stopp, alternate = frem og tilbake */
+  animation:fot-flyt var(--fot-fart) ease-in-out infinite alternate;
+  will-change:transform;
+}
+/* Lag 2: myke, uskarpe skygger og lys som driver rundt */
+footer::after{
+  content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;
+  filter:blur(20px);
+  background:
+    radial-gradient(40% 60% at 20% 70%,rgba(6,36,43,.9),transparent 70%),
+    radial-gradient(30% 50% at 75% 30%,rgba(14,90,104,.55),transparent 70%),
+    radial-gradient(35% 55% at 55% 90%,rgba(6,36,43,.6),transparent 70%);
+  animation:fot-drift var(--fot-drift) ease-in-out infinite alternate;
+}
+/* skewX gir de skrå båndene. Laget flyttes en tredjedel til venstre og tilbake. */
+/* Fargene glir på skrå: mot venstre og litt nedover, så tilbake igjen.
+   translate(x, y) i % regnes av lagets egen bredde og høyde. */
+@keyframes fot-flyt{
+  from{transform:translate(0,-7%) skewX(-10deg)}
+  to  {transform:translate(-33.3333%,7%) skewX(-10deg)}
+}
+/* Skyggene beveger seg i en liten "åttetall"-bane, frem og tilbake */
+@keyframes fot-drift{
+  0%  {transform:translate(0,0) rotate(0)}
+  25% {transform:translate(7%,-4%) rotate(4deg)}
+  50% {transform:translate(-3%,3%) rotate(-2deg)}
+  75% {transform:translate(-7%,-2%) rotate(-4deg)}
+  100%{transform:translate(4%,4%) rotate(3deg)}
+}
+footer>*{position:relative}
+
+/* Venstre kolonne: logo, rød undertittel, kontaktboks, e-post */
+.fot-venstre{display:flex;flex-direction:column;align-items:flex-start}
+.fot-logo{font-size:clamp(1.4rem,2.4vw,2.4rem);margin-bottom:.6rem;text-shadow:0 0 18px rgba(0,0,0,.35)}
+/* Rød skrift med mørk, myk kontur .
+   text-stroke = tynn strek rundt bokstavene, text-shadow = mørk glød utenfor. */
+.fot-under{
+  color:var(--aksent);font-size:clamp(2rem,3.8vw,3.6rem);margin-bottom:1.1rem;
+  -webkit-text-stroke:1px rgba(90,8,0,.55);
+  text-shadow:0 0 2px rgba(70,0,0,.9),0 0 10px rgba(40,0,0,.55),0 0 26px rgba(20,0,0,.35);
+}
+/* Hvit boks med tekst som ruller */
+.kontaktboks{display:block;background:#fff;color:#000;width:min(220px,70vw);overflow:hidden;white-space:nowrap;padding:.3rem .5rem;font-size:1rem;text-decoration:none;margin-bottom:1rem}
+.kontaktboks span{display:inline-block;animation:rull 14s linear infinite}
+.kontaktboks:hover span{animation-play-state:paused}
+.epost{font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;font-weight:600;text-decoration:none;word-break:break-all}
+.epost:hover{text-decoration:underline}
+
+/* Høyre kolonne: meny øverst, "Følg oss" og "Personvern" nederst */
+.fot-hoyre{display:flex;flex-direction:column;justify-content:space-between;text-align:right;align-items:flex-end}
+.fot-hoyre ul{list-style:none}
+.fot-hoyre li a{font-size:1.15rem;text-decoration:none;line-height:1.6;text-shadow:0 0 12px rgba(0,0,0,.25)}
+.fot-hoyre li a:hover{color:var(--aksent)}
+.fot-bunn{
+  display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;margin-top:1.2rem;
+}
+.fot-bunn a:first-child{font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:1.15rem;color:#111;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.fot-bunn .liten{color:#111;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.liten{font-size:.7rem}
+.kopi{position:absolute;left:var(--pad);bottom:.8rem;font-size:.65rem;letter-spacing:.08em;opacity:.85}
+
+
+/* ---------------------------------------------------------------------
+   11. KONTAKTSIRKEL OG PRIKKEN
+   --------------------------------------------------------------------- */
+/* Sirkelen med roterende tekst, fast nede i høyre hjørne */
+#kontaktSirkel{position:fixed;right:1.2rem;bottom:1.2rem;width:var(--sirkel);aspect-ratio:1;z-index:45;display:grid;place-items:center;transition:opacity .4s,visibility .4s}
+#kontaktSirkel svg:first-child{position:absolute;inset:0;animation:spinn 14s linear infinite}
+#kontaktSirkel text{fill:#fff;font:900 11px var(--font-overskrift);font-stretch:125%;letter-spacing:.05em;text-transform:uppercase}
+#kontaktSirkel .ikon{width:34%}
+@keyframes spinn{to{transform:rotate(360deg)}}
+body.meny-apen #kontaktSirkel{display:none}   /* skjules når menyen er åpen */
+/* Sirkelen lenker til bunnen. Når bunnen er synlig trengs den ikke,
+   og da skjules den så den ikke dekker "Følg oss" og "Personvern". */
+body.fot-synlig #kontaktSirkel{opacity:0;visibility:hidden}
+
+/* Rød prikk som følger musepekeren (posisjonen settes i script.js) */
+#prikk{position:fixed;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--rod);pointer-events:none;z-index:90;opacity:0;transition:opacity .3s}
+
+
+/* ---------------------------------------------------------------------
+   12b. MYK SCROLLING (Lenis)
+   Lenis (vendor/lenis.min.js) legger klassen "lenis" på <html>.
+   Disse reglene er Lenis sine anbefalte innstillinger.
+   --------------------------------------------------------------------- */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto}                 /* Lenis styrer mykheten selv */
+.lenis.lenis-stopped{overflow:clip}             /* ingen scrolling mens meny/bilde er åpent */
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}   /* menyen o.l. scroller for seg selv */
+.lenis.lenis-smooth iframe{pointer-events:none}
+
+
+/* ---------------------------------------------------------------------
+   12c. TEKST OG BILDER SOM GLIR INN
+   script.js legger klassen "vist" på elementene når de kommer inn på
+   skjermen, og "ferdig" litt etterpå når animasjonen er over.
+
+   .avslor        Overskrifter: hver bokstav glir opp fra under linja.
+                  Struktur: .maske (linje) → .ord (klipper) → .bokstav
+   .avslor-linje  Prosjektnavn: "rulles opp" nedenfra, ett og ett.
+   .avslor-fade   Avsnitt og bilder: tones inn og glir litt opp.
+
+   --i er rekkefølgen (0, 1, 2 …) og gir små forsinkelser,
+   så ting kommer etter hverandre i stedet for samtidig.
+   Kurven cubic-bezier(.19,1,.22,1) gir rask start og veldig myk landing.
+   --------------------------------------------------------------------- */
+.avslor .maske{display:block}
+.avslor .ord{
+  display:inline-block;vertical-align:top;white-space:nowrap;
+  overflow:hidden;                              /* skjuler bokstavene til de glir opp */
+  padding:.3em .04em .14em;margin:-.3em -.04em -.14em;   /* plass til Å, Ø og kontur uten å endre linjeavstand */
+}
+.avslor.ferdig .ord{overflow:visible}           /* slipp løs glød/skygge når animasjonen er ferdig */
+.avslor .bokstav{
+  display:inline-block;
+  transform:translateY(150%);
+  transition:transform 1.1s cubic-bezier(.19,1,.22,1);
+  transition-delay:calc(var(--i,0) * 28ms);
+}
+.avslor.vist .bokstav{transform:none}
+/* Teksten på det store bildet øverst: roligere, ord for ord */
+#heroTekst .bokstav{transition-duration:1.3s;transition-delay:calc(var(--i,0) * 90ms + .25s)}
+
+.avslor-linje{
+  clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%);   /* helt "lukket" nederst */
+  transform:translateY(35%);
+  transition:clip-path 1.1s cubic-bezier(.19,1,.22,1),transform 1.1s cubic-bezier(.19,1,.22,1);
+  transition-delay:calc(var(--i,0) * 90ms);
+}
+.avslor-linje.vist{clip-path:polygon(-5% -30%,105% -30%,105% 130%,-5% 130%);transform:none}
+.avslor-linje.ferdig{clip-path:none}
+
+.avslor-fade{
+  opacity:0;transform:translateY(40px);
+  transition:opacity 1s ease,transform 1.2s cubic-bezier(.19,1,.22,1);
+  transition-delay:calc(var(--i,0) * 110ms);
+}
+.avslor-fade.vist{opacity:1;transform:none}
+
+
+/* ---------------------------------------------------------------------
+   12d. PROSJEKTSIDEN (prosjekt.html)
+   Siden går rett på prosjektet: stort bilde med navnet nederst.
+   --------------------------------------------------------------------- */
+/* Ingen stor logo på lasteskjermen her – den blir bare et raskt rødt blink */
+[data-side=prosjekt] #loaderLogo,[data-side=alle] #loaderLogo{display:none}
+[data-side=prosjekt] #loader,[data-side=alle] #loader{transition:opacity .45s,visibility 0s .45s}
+
+/* Prosjektnavnet stort nederst på bildet */
+.hero-navn{
+  font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;
+  font-size:clamp(2.2rem,8.4vw,9.5rem);line-height:.9;letter-spacing:-.01em;color:#fff;
+}
+.tilbake{display:inline-block;font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  background:rgba(0,0,0,.35);backdrop-filter:blur(6px);padding:.45rem .8rem}
+.tilbake:hover{background:var(--aksent);color:var(--blekk)}
+
+/* Teksten om prosjektet, rett under bildet */
+.prosjekt-tekst{padding-bottom:clamp(1.5rem,3vw,3rem)!important}
+
+/* Fotoalbumet: CSS-kolonner gir en "murvegg" der bildene beholder formen sin */
+.album-seksjon{padding-top:clamp(1.5rem,3vw,3rem)!important}
+.prosjekt-tekst:not([hidden])+.album-seksjon{padding-top:0!important}
+.album{columns:3 280px;column-gap:1rem}
+.album figure{break-inside:avoid;margin-bottom:1rem;background:var(--flate)}
+.album button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
+.album img{width:100%;height:auto;display:block}
+
+/* Neste prosjekt */
+.prosjekter.neste{padding-top:clamp(3rem,6vw,6rem)}
+.neste-etikett{color:#bdbdbd;font-weight:700;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8rem}
+
+
+/* ---------------------------------------------------------------------
+   12e. BILDER SOM LEVER
+   Gjelder bildene i albumet og karusellen. Slås av/på under «Effekter»
+   på redigeringssiden (script.js legger klassene på <body>).
+
+   - body.parallakse: bildene er forstørret 16 % (--s) og forskyves opp
+     og ned (--py, regnes ut i script.js del 9b) når du scroller.
+   - Ved hover zoomer bildet litt ekstra inn (--hz).
+   @property gjør at --hz kan animeres mykt.
+   --------------------------------------------------------------------- */
+@property --hz{syntax:"<number>";inherits:false;initial-value:1}
+.album img,.spor-karusell img{
+  transform:translate3d(0,var(--py,0%),0) scale(calc(var(--s,1) * var(--hz,1)));
+  transition:--hz .9s cubic-bezier(.19,1,.22,1),filter .7s ease;
+}
+body.parallakse .album img,body.parallakse .spor-karusell img{--s:1.16;will-change:transform}
+.album button:hover img,.spor-karusell button:hover img,
+.album button:focus-visible img,.spor-karusell button:focus-visible img{--hz:1.05}
+
+
+/* ---------------------------------------------------------------------
+   12f. «AKKURAT NÅ» OG VIDEO PÅ FORSIDEN
+   --------------------------------------------------------------------- */
+/* Liten "glass"-boks med pulserende rød prikk */
+.akkurat-na{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:.35rem .6rem;max-width:100%;
+  background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.5rem 1rem;
+  font-size:clamp(.85rem,1.1vw,1rem);
+}
+.akkurat-na[hidden]{display:none}
+.akkurat-na b{font-family:var(--font-overskrift);font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:.72rem;letter-spacing:.08em}
+.akkurat-dato{opacity:.65;font-size:.85em}
+.puls{width:10px;height:10px;border-radius:50%;background:var(--aksent);animation:puls 2s infinite}
+/* Prikken sender ut en ring som forsvinner – som et "live"-signal */
+@keyframes puls{
+  0%  {box-shadow:0 0 0 0 rgba(255,204,0,.75)}
+  70% {box-shadow:0 0 0 12px rgba(255,204,0,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,204,0,0)}
+}
+
+
+
+/* ---------------------------------------------------------------------
+   12g. DET SOM ER NYTT FOR IM-SIDEN
+   --------------------------------------------------------------------- */
+/* Rasterforsiden: prikkene tegnes i script.js del 6 */
+#raster{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-side=forside] .hero{background:radial-gradient(120% 90% at 50% 30%,#0b3944,var(--bg) 75%)}
+@media (hover:hover){[data-side=forside] .hero{cursor:pointer}}
+[data-side=forside] .hero-bunn{bottom:calc(var(--logo-h,20vw) + var(--pad)*1.9);flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+[data-side=forside] #heroTekst{font-size:clamp(1.25rem,2.6vw,2.6rem);font-weight:650}
+.hero-hoyre{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
+.vises{display:inline-flex;gap:.6rem;align-items:center;background:var(--aksent);color:var(--blekk);text-decoration:none;padding:.55rem .9rem;font-weight:600;font-size:.95rem}
+.vises b{font-weight:850}
+.vises:hover{background:#fff}
+.vises[hidden]{display:none}
+.akkurat-na{border-radius:0;background:var(--blekk);border-color:transparent}
+.puls{background:var(--rod)}
+
+/* Bunnteksten på den hvite delen, der skolens logo står i original */
+.om-lys{background:#fff;color:var(--blekk);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:end}
+.om-lys h2{color:var(--blekk);margin-bottom:clamp(1.4rem,3vw,2.6rem)}
+.om-lys a.les-mer{font-weight:750;text-underline-offset:.25em;text-decoration-thickness:3px;text-decoration-color:var(--rod)}
+.skolelogo{display:block;width:min(100%,460px);height:auto;margin-bottom:.4rem}
+
+/* Oppfordringen til elevene */
+.bli-med{background:var(--aksent);color:var(--blekk);display:flex;flex-wrap:wrap;gap:1.6rem 3rem;align-items:center;justify-content:space-between;padding-block:clamp(2.4rem,4.5vw,4.5rem)!important}
+.bli-med h2{color:var(--blekk);margin:0;font-size:clamp(1.9rem,4.4vw,4.2rem)}
+.bli-med p{max-width:46ch;margin-top:.8rem;font-size:1.1rem}
+.knapp{display:inline-block;background:var(--blekk);color:#fff;text-decoration:none;font-weight:800;font-stretch:112%;font-size:1.1rem;padding:1rem 1.5rem}
+.knapp:hover{background:var(--rod)}
+.prosjekt-tekst .knapp{background:var(--aksent);color:var(--blekk)}
+.prosjekt-tekst .knapp:hover{background:#fff}
+
+/* Prosjektsiden: fakta til venstre, tekst til høyre */
+.prosjekt-tekst{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.4fr);gap:2rem clamp(2rem,6vw,6rem)}
+.fakta{display:grid;gap:1.1rem;align-content:start}
+.fakta dt{color:#8fb9bd;font-size:.9rem}
+.fakta dd{font-weight:650;font-size:1.05rem;overflow-wrap:anywhere}
+#prosjektTekst p{white-space:pre-line;overflow-wrap:anywhere}
+#prosjektLenke{margin-top:1.4rem}
+.hero-navn,.kort-navn{overflow-wrap:anywhere}
+[data-side=prosjekt] .hero-navn{font-size:clamp(2rem,7vw,7.6rem)}
+.album figure{position:relative}
+.album button,.spor-karusell figure button{position:relative}
+.album figcaption{padding:.7rem .9rem;font-size:.95rem;color:#cfe0e0}
+.uten-bilde button{aspect-ratio:16/10;background:linear-gradient(120deg,var(--flate),#1f8a96)}
+.spill{position:absolute;inset:0;margin:auto;width:4.2rem;height:4.2rem;display:grid;place-items:center;border-radius:50%;background:var(--aksent);color:var(--blekk);font-size:1.4rem;padding-left:.25rem;transition:transform .3s}
+button:hover>.spill{transform:scale(1.12)}
+.varsel{position:relative;z-index:3;background:var(--rod);color:#fff;padding:.9rem var(--pad);font-weight:600}
+.varsel a{color:#fff}
+
+/* Filterknappene */
+.alle-side{padding-top:clamp(8rem,13vw,12rem)!important;min-height:80vh}
+.filter{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem}
+.filter button{font:650 1rem/1 var(--font-tekst);color:#fff;background:var(--flate);border:0;padding:.75rem 1rem;cursor:pointer}
+.filter button:hover{background:#0e5a68}
+.filter button[aria-pressed=true]{background:var(--aksent);color:var(--blekk)}
+.tomt{font-size:1.3rem;max-width:40ch}
+.tomt[hidden]{display:none}
+
+/* Den lille logoen får mørk bakgrunn når den ligger over innhold */
+#logo.brikke{background:var(--blekk);box-shadow:0 0 0 .16em var(--blekk)}
+/* Sirkelen vises først når du har scrollet forbi toppen, og ikke oppå kortene */
+[data-side=forside]:not(.forbi-topp) #kontaktSirkel,[data-side=alle] #kontaktSirkel{opacity:0;visibility:hidden}
+
+/* Bunnen og sirkelen */
+#kontaktSirkel{background:var(--blekk);border-radius:50%;text-decoration:none}
+.fot-under{color:#fff;-webkit-text-stroke:0;text-shadow:0 0 18px rgba(0,0,0,.45);font-size:clamp(1.5rem,2.6vw,2.6rem)}
+.fot-bunn a:first-child,.fot-bunn .liten{color:#fff}
+.fot-logo,.fot-hoyre a,.epost,.kopi{text-shadow:0 0 14px rgba(0,0,0,.55)}
+.demo{display:block;background:var(--blekk);color:#cfe0e0;padding:.7rem var(--pad);font-size:.92rem;position:relative;z-index:3}
+
+@media (max-width:820px){
+  .om-lys,.prosjekt-tekst{grid-template-columns:1fr}
+  .fakta{grid-template-columns:1fr 1fr}
+  [data-side=forside] .hero-bunn{flex-direction:column;align-items:flex-start}
+  .hero-hoyre{align-items:flex-start}
+}
+
+/* ---------------------------------------------------------------------
+   13. RESPONSIVT – NETTBRETT OG MOBIL
+   @media (max-width: X) betyr "bruk dette bare når skjermen er
+   smalere enn X". Reglene her overstyrer reglene lenger opp.
+   --------------------------------------------------------------------- */
+
+/* Enheter uten mus (mobil og nettbrett): ingen rød prikk og ingen
+   bilde som følger musa – det gir ikke mening med finger. */
+@media (hover:none){
+  #prikk,#forhandsvisning{display:none}
+}
+
+/* Nettbrett (smalere enn 1024 px) */
+@media (max-width:1024px){
+  .fh{width:min(40vw,420px)}
+  .spor-karusell figure{width:min(45vw,340px)}
+}
+
+/* Mobil (smalere enn 700 px) */
+@media (max-width:700px){
+  #forhandsvisning{display:none}
+
+  /* Prosjektnavnene litt mindre, så lange navn får plass på én linje */
+  h2,.som-h2{font-size:min(2.2rem,8vw)}   /* lange ord (KLASSEROMMET) får plass også på små telefoner */
+  .hero-navn{font-size:7.4vw}
+  /* Kontaktsirkelen skjules mens du er på det store bildet øverst,
+     så den ikke dekker teksten nederst (vises igjen når du scroller) */
+  body:not(.forbi-topp) #kontaktSirkel{opacity:0;visibility:hidden}
+  .akkurat-na{border-radius:1rem}
+
+  /* Fotoalbumet: to kolonner, litt mindre mellomrom */
+  .album{columns:2;column-gap:.5rem}
+  .album figure{margin-bottom:.5rem}
+
+  /* Karusellbildene: litt mindre enn skjermen, så man ser at det er flere */
+  .spor-karusell figure{width:52vw;margin-right:.5rem}   /* ca. to bilder synlige samtidig */
+
+  /* Footeren: alt under hverandre i én kolonne, venstrejustert */
+  footer{flex-direction:column;gap:1.6rem;padding-bottom:2.6rem}
+  .fot-hoyre,.fot-bunn{align-items:flex-start;text-align:left}
+  /* Menyen i bunnen på én linje, spredt over hele bredden.
+     Skriften skalerer med skjermbredden (vw) så alle fire alltid får plass. */
+  .fot-hoyre{align-self:stretch}
+  .fot-hoyre ul{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.5rem;width:100%}
+  .fot-hoyre li a{font-size:clamp(.7rem,3.5vw,1.15rem);white-space:nowrap}
+
+  /* Lysboks: pilene litt mindre */
+  #lysboks button{font-size:2rem;padding:.6rem}
+}
+
+/* Veldig små mobiler (smalere enn 380 px) */
+@media (max-width:380px){
+  .kontaktboks{width:100%}
+}
+
+
+/* ---------------------------------------------------------------------
+   14. REDUSERT BEVEGELSE
+   Noen har slått av animasjoner i operativsystemet (f.eks. pga. svimmelhet).
+   Da stopper vi alt som beveger seg av seg selv.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .band .spor,.kontaktboks span,#kontaktSirkel svg:first-child,.kar-spor,footer::before,footer::after,.prosjekter li a.avslor-linje::before{animation:none}
+  .spor-karusell{overflow-x:auto}   /* karusellen kan scrolles manuelt i stedet */
+  .avslor .bokstav,.avslor-linje,.avslor-fade{transition:none}
+  .puls{animation:none}
+  #heroBilder img{transition:none}
+}

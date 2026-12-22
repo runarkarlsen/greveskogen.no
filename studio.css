@@ -1,0 +1,150 @@
+/* =====================================================================
+   STUDIO.CSS – utseendet på verkstedet (studio.html) og personvernsiden
+   ---------------------------------------------------------------------
+   Lys arbeidsflate med samme farger og font som nettsiden.
+   1. Grunnoppsett  2. Topp og faner  3. Skjema og knapper  4. Innlogging
+   5. Prosjektkort  6. Redigering     7. Lærersider         8. Mobil
+   ===================================================================== */
+
+/* 1. GRUNNOPPSETT --------------------------------------------------- */
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--blekk:#06242b;--flate:#0b3944;--gull:#ffcc00;--rod:#c90014;--sjo:#0e6675;--bg:#eef3f2;--hvit:#fff;--dus:#4d666b;--strek:#c3d1d1;--pad:clamp(1rem,3vw,2.5rem)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--blekk);font:400 1.05rem/1.5 "Archivo",Arial,sans-serif;min-height:100vh}
+h1,h2,.merke{font-weight:880;font-stretch:122%;line-height:1;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(1.9rem,4vw,3.1rem)}
+h2{font-size:1.25rem}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sjo);outline-offset:2px}
+main{padding:clamp(1.6rem,4vw,3.2rem) var(--pad) 6rem;max-width:1320px;margin:auto;outline:none}
+.laster{color:var(--dus)}
+.smal{max-width:760px}
+.tekstside{display:grid;gap:.9rem}.tekstside h2{margin-top:1.2rem}
+
+/* 2. TOPP OG FANER --------------------------------------------------- */
+.topp{background:var(--blekk);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 2rem;padding:.7rem var(--pad)}
+.merke{color:var(--gull);text-decoration:none;font-size:1.35rem;padding:.4rem 0}
+#faner{display:flex;flex-wrap:wrap;gap:.2rem;flex:1}
+#faner button{font:600 1rem/1 "Archivo",Arial,sans-serif;color:#fff;background:none;border:0;padding:.8rem .9rem;cursor:pointer;position:relative}
+#faner button:hover{background:var(--flate)}
+#faner button[aria-current=page]{background:var(--gull);color:var(--blekk)}
+#faner .ut{margin-left:auto}
+.antall{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;margin-left:.4rem;padding:0 .3rem;border-radius:1rem;background:var(--rod);color:#fff;font-size:.8rem}
+#faner .ut,#faner [aria-current=page] .antall{font-weight:600}
+.demo{background:var(--gull);padding:.65rem var(--pad);display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:center}
+
+/* 3. SKJEMA OG KNAPPER ------------------------------------------------ */
+.knapp{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:700 1rem/1.1 "Archivo",Arial,sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--blekk);background:var(--blekk);color:#fff;padding:.8rem 1.15rem;min-height:2.9rem}
+.knapp:hover{background:var(--sjo);border-color:var(--sjo)}
+.knapp.lys{background:none;color:var(--blekk)}.knapp.lys:hover{background:var(--blekk);border-color:var(--blekk);color:#fff}
+.knapp.gull{background:var(--gull);border-color:var(--gull);color:var(--blekk)}.knapp.gull:hover{background:var(--blekk);border-color:var(--blekk);color:#fff}
+.knapp.fare{background:none;color:var(--rod);border-color:var(--rod)}.knapp.fare:hover{background:var(--rod);color:#fff}
+.knapp.liten{padding:.5rem .8rem;min-height:2.3rem;font-size:.95rem}
+.knapp:disabled{opacity:.5;cursor:default;pointer-events:none}
+.lenke{font:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;color:inherit;padding:.2rem 0}
+.rad{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.felt{display:grid;gap:.35rem;font-weight:650}
+.felt small,.hjelp{font-weight:400;color:var(--dus);font-size:.95rem}
+input:not([type=checkbox],[type=radio],[type=file]),textarea,select{font:inherit;font-weight:400;width:100%;color:var(--blekk);background:var(--hvit);border:1.5px solid #7f979b;padding:.7rem .8rem;border-radius:0}
+textarea{min-height:12rem;resize:vertical;line-height:1.55}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--gull);outline-offset:0;border-color:var(--blekk)}
+input:disabled,textarea:disabled,select:disabled{background:#e4ebea;color:var(--dus)}
+input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:var(--sjo);flex:none;margin-top:.15rem}
+.kryss{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;cursor:pointer}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.feil{color:var(--rod);font-weight:600}.feil:empty{display:none}
+.boks{background:var(--hvit);padding:1rem 1.2rem;border-left:0}
+.boks.merk{background:var(--gull)}
+.valg{display:flex;flex-wrap:wrap;gap:.45rem}
+.valg label{cursor:pointer}
+.valg input{position:absolute;opacity:0;width:1px;height:1px}
+.valg span{display:block;padding:.5rem .8rem;background:var(--hvit);border:1.5px solid #7f979b;font-weight:500}
+.valg input:checked+span{background:var(--blekk);border-color:var(--blekk);color:#fff}
+.valg input:focus-visible+span{outline:3px solid var(--sjo);outline-offset:2px}
+.valg input:disabled+span{opacity:.6;cursor:default}
+#beskjed{position:fixed;left:50%;bottom:1.4rem;translate:-50% 0;background:var(--blekk);color:#fff;padding:.85rem 1.2rem;max-width:min(92vw,560px);width:max-content;z-index:50;transition:opacity .25s,visibility .25s;font-weight:600}
+#beskjed:empty,#beskjed.borte{opacity:0;visibility:hidden}
+#beskjed.feilmelding{background:var(--rod)}
+dialog{margin:auto;border:0;padding:clamp(1.3rem,3vw,2rem);width:min(94vw,520px);max-height:92vh;overflow:auto;color:var(--blekk);background:var(--bg)}
+dialog::backdrop{background:rgba(6,36,43,.75)}
+dialog form,.stabel{display:grid;gap:1.1rem}
+
+/* 4. INNLOGGING -------------------------------------------------------- */
+.dor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(2rem,6vw,6rem);align-items:center;max-width:1080px;margin:auto}
+.dor-hoyre{background:var(--hvit);padding:clamp(1.3rem,3vw,2.2rem)}
+.dor img{width:min(230px,46vw);height:auto;margin-bottom:1.6rem;mix-blend-mode:multiply}
+.dor h1{margin-bottom:.9rem}
+.dor ol{margin:1.3rem 0 0;padding-left:1.3rem;display:grid;gap:.4rem}
+.bytte{display:grid;grid-template-columns:1fr 1fr;margin-bottom:1.4rem}
+.bytte button{font:700 1.05rem/1 "Archivo",Arial,sans-serif;padding:.95rem;border:0;background:var(--bg);color:var(--blekk);cursor:pointer}
+.bytte [aria-selected=true]{background:var(--gull)}
+.prov{margin-top:1.4rem;padding-top:1.2rem;border-top:1.5px solid var(--strek);display:grid;gap:.7rem}
+
+/* 5. PROSJEKTKORT ------------------------------------------------------- */
+.hode{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:end;margin-bottom:2rem}
+.hode p{color:var(--dus);margin-top:.5rem;max-width:60ch}
+.kort-rutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1.2rem}
+.kort{background:var(--hvit);display:flex;flex-direction:column}
+.kort-bilde{display:block;aspect-ratio:16/10;background:linear-gradient(120deg,var(--flate),#1f8a96);overflow:hidden;border:0;width:100%;padding:0;cursor:pointer}
+.kort-bilde img{width:100%;height:100%;object-fit:cover;display:block}
+.kort-inn{padding:1rem 1.1rem 1.1rem;display:grid;gap:.5rem;flex:1;align-content:start}
+.kort-inn h2{overflow-wrap:anywhere}
+.kort-inn .rad{margin-top:.5rem;gap:.5rem}
+.status{display:inline-flex;align-items:center;gap:.45rem;font-weight:650;font-size:.95rem}
+.status::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:#8aa0a3}
+.status.innsendt::before{background:var(--gull);box-shadow:0 0 0 1.5px var(--blekk)}
+.status.publisert::before{background:#14845f}
+.tom{background:var(--hvit);padding:clamp(1.6rem,5vw,3.5rem);display:grid;gap:1rem;justify-items:start}
+
+/* 6. REDIGERING ---------------------------------------------------------- */
+.red{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.red-topp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem 1.5rem;margin-bottom:1.4rem}
+.lagret{color:var(--dus);font-size:.98rem}
+#tittelfelt{font-weight:850;font-stretch:118%;font-size:clamp(1.4rem,3vw,2.1rem);padding:.8rem}
+.slipp{border:2.5px dashed #7f979b;background:var(--hvit);padding:1.6rem 1rem;text-align:center;display:grid;gap:.7rem;justify-items:center;cursor:pointer}
+.slipp.over{border-color:var(--blekk);background:var(--gull)}
+.slipp input{position:absolute;width:1px;height:1px;opacity:0}
+.slipp:focus-within{outline:3px solid var(--sjo);outline-offset:2px}
+.medier{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:.9rem}
+.medie{background:var(--hvit);display:grid;align-content:start}
+.medie-bilde{position:relative;aspect-ratio:16/10;background:var(--flate);display:grid;place-items:center;color:#fff}
+.medie-bilde img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.medie-bilde i{position:relative;font-style:normal;background:var(--gull);color:var(--blekk);width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;padding-left:.15rem}
+.medie-merke{position:absolute;left:0;top:0;background:var(--gull);color:var(--blekk);font-weight:700;font-size:.9rem;padding:.25rem .55rem}
+.medie input{border-width:0 0 1.5px;font-size:.98rem}
+.medie-knapper{display:flex}
+.medie-knapper button{flex:1;font:600 .95rem/1 "Archivo",Arial,sans-serif;background:none;border:0;padding:.75rem .2rem;cursor:pointer;color:var(--blekk)}
+.medie-knapper button:hover{background:var(--gull)}
+.medie-knapper button:disabled{opacity:.3;pointer-events:none}
+.opplasting{display:grid;gap:.4rem}
+.opplasting div{background:var(--hvit);padding:.7rem .9rem;overflow-wrap:anywhere}
+.opplasting .gar::before{content:"";display:inline-block;width:.9rem;height:.9rem;margin-right:.6rem;vertical-align:-.1rem;border:3px solid var(--strek);border-top-color:var(--blekk);border-radius:50%;animation:rundt .8s linear infinite}
+@keyframes rundt{to{rotate:360deg}}
+.send{background:var(--hvit);padding:1.3rem;display:grid;gap:1rem;margin-top:2rem}
+.sjekk{list-style:none;display:grid;gap:.35rem}
+.sjekk li::before{content:"○";display:inline-block;width:1.6rem;font-weight:800}
+.sjekk li.ok::before{content:"✓";color:#14845f}
+
+/* 7. LÆRERSIDER ------------------------------------------------------------ */
+.filter{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.4rem}
+.filter button{font:600 1rem/1 "Archivo",Arial,sans-serif;background:var(--hvit);border:0;padding:.75rem 1rem;cursor:pointer;color:var(--blekk)}
+.filter [aria-pressed=true]{background:var(--blekk);color:#fff}
+.bruker{background:var(--hvit);padding:.9rem 1.1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem 1.5rem;align-items:center;margin-bottom:.5rem}
+.bruker b,.bruker span{overflow-wrap:anywhere}
+.bruker p{color:var(--dus)}
+.bruker.stengt b{text-decoration:line-through}
+.kode{font:800 clamp(1.6rem,4vw,2.4rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;overflow-wrap:anywhere}
+.kodeboks{background:var(--gull);padding:1.3rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 2rem;align-items:center;margin-bottom:1.6rem}
+
+/* 8. MOBIL ------------------------------------------------------------------- */
+@media (max-width:860px){
+  .dor,.red{grid-template-columns:1fr}
+  .dor-hoyre{order:-1}
+  .dor-venstre h1{font-size:1.5rem}
+  #faner{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}
+  #faner button{white-space:nowrap}
+  .bruker{grid-template-columns:1fr}
+  .medier{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}

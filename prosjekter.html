@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alle prosjekter – IM-linja på Greveskogen</title>
+<meta name="description" content="Prosjekter laget av elevene på IM-linja ved Greveskogen videregående skole.">
+<meta name="theme-color" content="#06242b">
+<link rel="icon" href="images/ikon.svg" type="image/svg+xml">
+<!-- Øk tallet etter ?v= når du endrer en fil, så nettleseren henter den nye -->
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-side="alle">
+<div id="loader"><span id="loaderLogo"></span></div>
+<div id="prikk" aria-hidden="true"></div>
+<a href="./" id="logo" aria-label="Til forsiden"></a>
+
+<button id="menyknapp" aria-expanded="false" aria-controls="meny" aria-label="Meny"><i></i><i></i><i></i></button>
+<nav id="meny" hidden data-lenis-prevent>
+  <a href="./">Hjem</a><a href="prosjekter.html">Prosjekter</a><a href="./#om">Om linja</a><a href="#kontakt">Kontakt</a>
+  <a href="studio.html" class="logg-inn-knapp">Logg inn</a>
+</nav>
+
+<!-- Rund knapp nede i hjørnet: inn til verkstedet -->
+<a id="kontaktSirkel" href="studio.html" aria-label="Vis frem ditt prosjekt">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="sirkel" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
+  <text><textPath href="#sirkel" id="sirkelTekst" textLength="228"></textPath></text></svg>
+  <svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#ffcc00" stroke-width="3"/></svg>
+</a>
+
+<div class="band" id="bandboks"><div class="spor" id="band"></div></div>
+
+<main>
+  <section class="prosjekter alle-side">
+    <h1 class="som-h2" id="alleTittel"></h1>
+    <div class="filter" id="filter" role="group" aria-label="Vis bare"></div>
+    <p id="tomt" class="tomt" hidden></p>
+    <ul id="alleListe"></ul>
+  </section>
+</main>
+
+<footer id="kontakt">
+  <div class="fot-venstre">
+    <p class="fot-logo" id="fotLogo"></p>
+    <p class="fot-under">Greveskogen vgs</p>
+    <a class="epost" id="epost"></a>
+  </div>
+  <div class="fot-hoyre">
+    <ul><li><a href="./">Hjem</a></li><li><a href="prosjekter.html">Prosjekter</a></li><li><a href="./#om">Om linja</a></li><li><a href="#kontakt">Kontakt</a></li></ul>
+    <div class="fot-bunn"><a id="insta" target="_blank" rel="noopener">Følg oss</a><a id="skole" class="liten" target="_blank" rel="noopener">Skolens nettsted</a><a class="liten" href="personvern.html">Personvern</a></div>
+  </div>
+  <p class="kopi">©<span id="aar"></span> Elevene på IM-linja</p>
+</footer>
+
+<div id="lysboks" hidden data-lenis-prevent role="dialog" aria-modal="true" aria-label="Stor visning">
+  <div id="lysFlate"></div>
+  <button class="lukk" type="button" aria-label="Lukk">×</button>
+  <button class="bla forrige" type="button" aria-label="Forrige">‹</button>
+  <button class="bla neste" type="button" aria-label="Neste">›</button>
+  <span id="lysTeller" aria-hidden="true"></span>
+  <p id="lysTekst" hidden></p>
+</div>
+<div id="forhandsvisning" aria-hidden="true"><i class="fh sp sp3"></i><i class="fh sp sp2"></i><i class="fh sp sp1"></i><img class="fh hoved" alt=""></div>
+
+<!-- config = databasen, content = tekstene, lager = henting og lagring, start = setter alt i gang -->
+<script src="vendor/lenis.min.js"></script>
+<script src="config.js?v=1"></script>
+<script src="content.js?v=1"></script>
+<script src="lager.js?v=1"></script>
+<script src="start.js?v=1"></script>
+</body>
+</html>
