@@ -268,7 +268,15 @@ function startRaster() {
     return { v, rod };
   }
 
+  // Prikkene holder seg unna ugla, så streken i logoen alltid kan leses
+  let ux = 0, uy = 0, ur = 0;
+  function målUgle() {
+    const u = hero.querySelector(".ugle"), h = hero.getBoundingClientRect(), r = u && u.getBoundingClientRect();
+    if (r) { ux = r.left - h.left + r.width / 2; uy = r.top - h.top + r.height / 2; ur = r.width * .56; }
+  }
+
   function mål() {
+    målUgle();
     D = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
     flate.width = W * D; flate.height = H * D;
     celle = Math.max(8, Math.min(14, W / 110));
@@ -313,6 +321,7 @@ function startRaster() {
         let s = (b ? blekk(b.v[i] || 0, b.rod[i]) : 0) * (1 - e) + blekk(a.v[i], a.rod[i]) * e;
         s *= 1 - .55 * Math.sin(Math.PI * lokal);                                     // prikkene trekker seg sammen midt i byttet
         const er = e > .5 ? a.rod[i] : b ? b.rod[i] : a.rod[i];
+        if (fade < .3 && (cx - ux) ** 2 + (cy - uy) ** 2 < ur * ur) continue;
         const rr = celle * .5 * Math.sqrt(s) * demp;
         if (rr < .35) continue;
         const sti = er ? rod : gull;

@@ -137,7 +137,7 @@ function visDor() {
 
   innhold.replaceChildren(el("div", { class: "dor" },
     el("div", { class: "dor-venstre" },
-      el("img", { src: "images/greveskogen-ugle.png", alt: "Greveskogen videregående skole", width: 454, height: 466 }),
+      el("img", { src: "images/greveskogen-ugle-ny.png", alt: "Greveskogen videregående skole", width: 991, height: 1000 }),
       el("h1", {}, "Vis frem det du har laget"),
       el("p", {}, "Spill, film, nettsider, nettverk, design. Alt du er stolt av hører hjemme her."),
       el("ol", {}, el("li", {}, "Lag en konto med klassekoden"), el("li", {}, "Last opp bilder og video, og skriv litt om prosjektet"), el("li", {}, "Send det til læreren, som publiserer det"))),

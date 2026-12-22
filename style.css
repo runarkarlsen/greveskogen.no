@@ -691,8 +691,8 @@ button:hover>.spill{transform:scale(1.12)}
 [data-prosjekt=rod] .prosjektfarge{--aksent:#ff3b4b}      /* litt lysere enn våpenrødt, så den kan leses på mørk bunn */
 
 /* Ugla på forsiden */
-.ugle{position:absolute;left:var(--pad);top:var(--pad);width:clamp(88px,9vw,150px);height:auto;aspect-ratio:1;object-fit:contain;padding:clamp(11px,1.1vw,18px);background:#fff;border-radius:50%;opacity:var(--tekst-synlig,1);pointer-events:none}
-.ingen-prosjekter .ugle{left:50%;top:calc((100% - var(--logo-h,20vw) - 9rem)/2);translate:-50% -50%;width:min(46vh,62vw,440px);padding:min(5vh,6vw,46px)}
+.ugle{position:absolute;left:var(--pad);top:var(--pad);width:clamp(104px,10vw,170px);height:auto;opacity:var(--tekst-synlig,1);pointer-events:none}
+.ingen-prosjekter .ugle{left:50%;top:calc((100% - var(--logo-h,20vw) - 9rem)/2);translate:-50% -50%;width:min(44vh,64vw,480px)}
 
 /* Skolelogoen under IM-LINJA. Bredden settes av script.js, så den blir like bred som logoen */
 #skolemerke{position:fixed;left:calc(var(--pad) - .3rem);top:var(--merke-top,90px);width:var(--merke-b,200px);z-index:49;background:#fff;padding:.75rem .8rem;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s .3s}
