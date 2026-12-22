@@ -809,11 +809,10 @@ function oppdater() {
   }
   logo.style.top = y + "px";
   if (SIDE === "forside") {
-    // Skolelogoen vises når IM-LINJA har landet, men ikke der den store logoen allerede står
+    // Ugla vises når IM-LINJA har landet, men ikke der den store logoen allerede står
     const h = hFull * liten / full, om = $("om").getBoundingClientRect(), topp = y + h + 14;
-    const m = $("skolemerke"), vis = scrollY > innerHeight * .74 && !(om.top < topp + 90 && om.bottom > topp);
+    const m = $("skolemerke"), vis = scrollY > innerHeight * .74 && !(om.top < topp + m.offsetHeight && om.bottom > topp);
     m.style.setProperty("--merke-top", topp + "px");
-    m.style.setProperty("--merke-b", Math.max(128, logo.offsetWidth * liten / full + 12) + "px");
     m.classList.toggle("vis", vis);
     m.tabIndex = vis ? 0 : -1; m.setAttribute("aria-hidden", !vis);
   }

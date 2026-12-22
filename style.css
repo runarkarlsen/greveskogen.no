@@ -694,8 +694,11 @@ button:hover>.spill{transform:scale(1.12)}
 .ugle{position:absolute;left:var(--pad);top:var(--pad);width:clamp(104px,10vw,170px);height:auto;opacity:var(--tekst-synlig,1);pointer-events:none}
 .ingen-prosjekter .ugle{left:50%;top:calc((100% - var(--logo-h,20vw) - 9rem)/2);translate:-50% -50%;width:min(44vh,64vw,480px)}
 
-/* Skolelogoen under IM-LINJA. Bredden settes av script.js, så den blir like bred som logoen */
-#skolemerke{position:fixed;left:calc(var(--pad) - .3rem);top:var(--merke-top,90px);width:var(--merke-b,200px);z-index:49;background:#fff;padding:.75rem .8rem;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+/* Plass til ugla mellom IM-LINJA og første overskrift */
+#arbeid{padding-top:calc(var(--band-h,36px) + clamp(84px,8.5vw,132px) + clamp(8.5rem,11vw,12rem))!important}
+@media (max-width:700px){#arbeid{padding-top:calc(var(--band-h,36px) + 84px + 5.2rem)!important}}
+/* Ugla under IM-LINJA. Gul sirkel, fordi den svarte streken ikke synes på mørk bakgrunn */
+#skolemerke{position:fixed;left:calc(var(--pad) - .1rem);top:var(--merke-top,90px);width:clamp(84px,8.5vw,132px);aspect-ratio:1;display:grid;place-items:center;z-index:39;background:#ffcc00;border-radius:50%;padding:clamp(9px,.95vw,15px);opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s .3s}
 #skolemerke.vis{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
 #skolemerke img{display:block;width:100%;height:auto}
 body.meny-apen #skolemerke{opacity:0;visibility:hidden}
