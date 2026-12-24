@@ -798,3 +798,9 @@ body.meny-apen #skolemerke{opacity:0;visibility:hidden}
   .puls{animation:none}
   #heroBilder img{transition:none}
 }
+
+/* Fem menypunkter: plass på små skjermer */
+@media (max-width:700px){
+  .fot-hoyre ul{flex-wrap:wrap;gap:.5rem 1rem}
+  #meny a:not(.logg-inn-knapp){font-size:min(2.6rem,10.4vw)}
+}
