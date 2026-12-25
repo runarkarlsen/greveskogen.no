@@ -218,7 +218,7 @@ async function visRedigering(id) {
     }
     endre(k, v);
   } });
-  const trinn = el("select", { disabled: laast, onchange: e => endre("trinn", e.target.value) }, ...["", "Vg1", "Vg2"].map(t => el("option", { value: t }, t || "Velg")));
+  const trinn = el("select", { disabled: laast, onchange: e => endre("trinn", e.target.value) }, ...["", "Vg1", "Vg2", "Vg1 og Vg2"].map(t => el("option", { value: t }, t.replace(/Vg/g, "VG") || "Velg")));
   trinn.value = p.trinn;
 
   /* --- Bilder og video --- */
@@ -393,7 +393,7 @@ async function visForsiden() {
   const { side } = await lager.offentlig(), v = k => side[k] !== undefined ? side[k] : SITE[k];
   const linjer = t => t.split("\n").map(s => s.trim()).filter(Boolean);
   const feltene = [
-    ["akkuratNa", "Akkurat nå", "Liten boks på forsiden, f.eks. «Vg2 bygger nettverk på Digilaben». Tom = skjult.", el("input", { maxlength: 80 }), t => t.trim()],
+    ["akkuratNa", "Akkurat nå", "Liten boks på forsiden, f.eks. «VG2 bygger nettverk på Digilaben». Tom = skjult.", el("input", { maxlength: 80 }), t => t.trim()],
     ["heroTekst", "Tekst på forsiden", "Helst to korte linjer.", el("textarea", { style: "min-height:5rem" }), linjer, a => a.join("\n")],
     ["band", "Det gule båndet", null, el("input", { maxlength: 60 }), t => t.trim()],
     ["omTekst", "Om linja", "Tom linje gir nytt avsnitt.", el("textarea"), t => t.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean), a => a.join("\n\n")],

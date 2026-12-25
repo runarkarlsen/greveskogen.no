@@ -39,7 +39,7 @@ create table public.prosjekter (
   undertittel    text not null default '' check (char_length(undertittel) <= 120),
   tekst          text not null default '' check (char_length(tekst) <= 6000),
   laget_av       text not null default '' check (char_length(laget_av) <= 160),
-  trinn          text not null default '' check (trinn in ('','Vg1','Vg2')),
+  trinn          text not null default '' check (trinn in ('','Vg1','Vg2','Vg1 og Vg2')),
   aar            text not null default '' check (char_length(aar) <= 9),
   verktoy        text not null default '' check (char_length(verktoy) <= 160),
   kategorier     text[] not null default '{}',

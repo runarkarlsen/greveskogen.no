@@ -34,6 +34,10 @@ function lag(tag, klasse, tekst) {
 }
 const rep = (t, n) => (t + " • ").repeat(n);
 const trygg = u => /^https?:\/\//i.test(u || "") ? u : "";       // bare vanlige nettadresser slipper gjennom
+// Trinn lagres som "Vg1", "Vg2" eller "Vg1 og Vg2", men vises med store bokstaver.
+// I filteret hører et prosjekt med begge trinn til under både VG1 og VG2.
+const visTrinn = t => (t || "").replace(/Vg/g, "VG");
+const trinnListe = p => (p.trinn || "").match(/Vg\d/g) || [];
 const prosjektLenke = p => "prosjekt.html?p=" + encodeURIComponent(p.slug);
 
 // Bildet som representerer prosjektet: valgt forsidebilde, ellers det første
@@ -159,7 +163,7 @@ if (SIDE === "prosjekt") {
     if (!ROLIG) setInterval(bytt, 5000);
 
     // Faktalisten: bare det som er fylt ut
-    [["Laget av", PROSJEKT.laget_av], ["Trinn", [PROSJEKT.trinn, PROSJEKT.aar].filter(Boolean).join(", ")],
+    [["Laget av", PROSJEKT.laget_av], ["Trinn", [visTrinn(PROSJEKT.trinn), PROSJEKT.aar].filter(Boolean).join(", ")],
      ["Laget med", PROSJEKT.verktoy], ["Kategori", PROSJEKT.kategorier.join(", ")]].forEach(([n, v]) => {
       if (!v) return;
       const d = lag("div"); d.append(lag("dt", "", n), lag("dd", "", v)); $("fakta").append(d);
@@ -190,13 +194,13 @@ if (SIDE === "prosjekt") {
    --------------------------------------------------------------------- */
 if (SIDE === "alle") {
   settTittel($("alleTittel"), ["ALLE", "PROSJEKTER"]);
-  const iBruk = [...new Set(PROSJEKTER.flatMap(p => [...p.kategorier, p.trinn]).filter(Boolean))]
+  const iBruk = [...new Set(PROSJEKTER.flatMap(p => [...p.kategorier, ...trinnListe(p)]).filter(Boolean))]
     .sort((a, b) => /^Vg/.test(b) - /^Vg/.test(a) || a.localeCompare(b, "nb"));
   let valgt = new URLSearchParams(location.search).get("kategori") || "";
   if (!iBruk.includes(valgt)) valgt = "";
   const tegnAlle = () => {
     $("filter").replaceChildren(...["", ...iBruk].map(k => {
-      const b = lag("button", "", k || "Alle");
+      const b = lag("button", "", /^Vg\d$/.test(k) ? visTrinn(k) : k || "Alle");
       b.type = "button"; b.setAttribute("aria-pressed", k === valgt);
       b.onclick = () => {
         valgt = k; tegnAlle();
@@ -207,7 +211,7 @@ if (SIDE === "alle") {
       return b;
     }));
     $("alleListe").replaceChildren();
-    lagProsjektliste($("alleListe"), PROSJEKTER.filter(p => !valgt || p.trinn === valgt || p.kategorier.includes(valgt)));
+    lagProsjektliste($("alleListe"), PROSJEKTER.filter(p => !valgt || trinnListe(p).includes(valgt) || p.kategorier.includes(valgt)));
   };
   tegnAlle();
 }
@@ -452,7 +456,7 @@ function lagProsjektliste(ul, prosjekter) {
     const pil = lag("span", "kort-pil", "→");
     pil.setAttribute("aria-hidden", "true");
     innhold.append(tekster, pil);
-    const merker = [p.trinn, p.kategorier[0]].filter(Boolean).join(" / ");
+    const merker = [visTrinn(p.trinn), p.kategorier[0]].filter(Boolean).join(" / ");
     if (merker) kort.append(lag("span", "kort-nr", merker));
     kort.append(innhold);
     li.append(a, kort);

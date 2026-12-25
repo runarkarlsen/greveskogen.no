@@ -55,6 +55,6 @@ try { if (localStorage.getItem("im-hero") === "rod") document.documentElement.da
     SITE.feil = "Prosjektene er ikke tilgjengelige akkurat nå. Prøv igjen litt senere.";
   }
   const s = document.createElement("script");
-  s.src = "script.js?v=5";
+  s.src = "script.js?v=8";
   document.body.append(s);
 })();
